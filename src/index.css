@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #0f0f12;
+    --fg: 255, 255, 255;
+    --pink: 255, 79, 173;
+    --pink-strong: 255, 45, 131;
+  }
+
+  html { scroll-behavior: auto; }
+  body {
+    font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+    background: var(--bg);
+  }
+
+  /* Better default focus rings on dark */
+  :focus-visible {
+    outline: 2px solid rgba(var(--fg), 0.8);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/5 backdrop-blur-xl shadow-glass border border-white/10; 
+  }
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute; inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,79,173,0.8), rgba(255,79,173,0.1), rgba(255,79,173,0.8));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    padding: 1px; pointer-events: none;
+    filter: blur(0.4px);
+  }
+
+  /* Neon text glow */
+  .neon { text-shadow: 0 0 12px rgba(var(--pink-strong), 0.5), 0 0 32px rgba(var(--pink-strong), 0.35); }
+}
+
+/* Glitch effect base */
+.glitch {
+  position: relative;
+}
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute; left: 0; top: 0;
+  pointer-events: none;
+}
+.glitch::before { color: #ff4fad; transform: translate(1px, 0); mix-blend-mode: screen; opacity: 0.6; }
+.glitch::after { color: #00f0ff; transform: translate(-1px, 0); mix-blend-mode: screen; opacity: 0.4; }
+
+/* Optional subtle noise overlay (procedural) */
+.noise-overlay {
+  position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.035"/></svg>');
+}

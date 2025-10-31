@@ -6,7 +6,8 @@ type Props = { children: ReactNode; reduceMotion?: boolean }
 export function ThemeProvider({ children, reduceMotion }: Props) {
   useEffect(() => {
     const mem = (navigator as any).deviceMemory as number | undefined
-    const enableSmooth = !reduceMotion && (!mem || mem > 4)
+    const pointerFine = window.matchMedia('(pointer: fine)').matches
+    const enableSmooth = !reduceMotion && pointerFine && (!mem || mem > 4)
     if (!enableSmooth) return
     // Smooth scroll with Lenis (skip on low-memory or reduced-motion)
     const lenis = new Lenis({

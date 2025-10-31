@@ -11,17 +11,20 @@ export default function GradientButton({ label, onClick, ...rest }: Props) {
   useEffect(() => {
     const el = btnRef.current
     if (!el) return
+    const pointerFine = window.matchMedia('(pointer: fine)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!pointerFine || reduced) return
     const onMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect()
       const x = e.clientX - rect.left
       const y = e.clientY - rect.top
       el.style.setProperty('--x', `${x}px`)
       el.style.setProperty('--y', `${y}px`)
-      const mx = (x / rect.width - 0.5) * 12
-      const my = (y / rect.height - 0.5) * -12
-      el.animate({ transform: `translate3d(${mx}px, ${my}px, 0)` }, { duration: 200, fill: 'forwards' })
+      const mx = (x / rect.width - 0.5) * 10
+      const my = (y / rect.height - 0.5) * -10
+      el.animate({ transform: `translate3d(${mx}px, ${my}px, 0)` }, { duration: 160, fill: 'forwards' })
     }
-    el.addEventListener('mousemove', onMove)
+    el.addEventListener('mousemove', onMove, { passive: true })
     return () => el.removeEventListener('mousemove', onMove)
   }, [])
 

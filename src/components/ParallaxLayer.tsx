@@ -1,8 +1,15 @@
-import { PropsWithChildren, useEffect, useRef } from 'react'
+import { PropsWithChildren, useEffect, useRef, useState } from 'react'
 
 export default function ParallaxLayer({ strength = 10, children }: PropsWithChildren<{ strength?: number }>) {
   const ref = useRef<HTMLDivElement | null>(null)
+  const [enabled, setEnabled] = useState(true)
   useEffect(() => {
+    const pointerFine = window.matchMedia('(pointer: fine)').matches
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!pointerFine || reduced) {
+      setEnabled(false)
+      return
+    }
     const el = ref.current
     if (!el) return
     let targetX = 0, targetY = 0
@@ -22,5 +29,5 @@ export default function ParallaxLayer({ strength = 10, children }: PropsWithChil
     window.addEventListener('mousemove', onMove, { passive: true })
     return () => window.removeEventListener('mousemove', onMove as any)
   }, [strength])
-  return <div ref={ref} className="will-change-transform">{children}</div>
+  return <div ref={ref} className={enabled ? 'will-change-transform' : ''}>{children}</div>
 }

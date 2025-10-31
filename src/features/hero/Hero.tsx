@@ -21,6 +21,13 @@ export default function Hero() {
     const small = window.matchMedia('(max-width: 768px)')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     setEnable3D(!small.matches && !reduced.matches)
+    const onResize = () => setEnable3D(!small.matches && !reduced.matches)
+    window.addEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+    }
   }, [])
 
   return (
@@ -45,7 +52,7 @@ export default function Hero() {
             <HeroCanvas quality={quality} onQuality={setQuality} />
           </Suspense>
         ) : inView ? (
-          <ParticlesCanvas count={(navigator as any).deviceMemory && (navigator as any).deviceMemory <= 4 ? 20 : 28} />
+          <ParticlesCanvas count={window.matchMedia('(max-width: 768px)').matches ? 16 : ((navigator as any).deviceMemory && (navigator as any).deviceMemory <= 4 ? 20 : 28)} />
         ) : null}
       </div>
 

@@ -85,7 +85,7 @@ export default function HeroCanvas({ quality, onQuality }: { quality: 'high' | '
   return (
     <Canvas
       camera={{ position: [0, 0, 5], fov: 50 }}
-      dpr={quality === 'low' ? [1, 1.25] : [1, 1.6]}
+      dpr={quality === 'low' ? [1, 1.2] : [1, 1.6]}
       gl={{ antialias: false, powerPreference: 'low-power', alpha: true, stencil: false }}
     >
       <PerformanceMonitor

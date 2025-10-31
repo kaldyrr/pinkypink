@@ -11,17 +11,29 @@ const HeroCanvas = lazy(() => import('./HeroCanvas'))
 export default function Hero() {
   const [enable3D, setEnable3D] = useState(true)
   const [quality, setQuality] = useState<'high' | 'low'>(() => {
-    // Start low on very small memory devices
     const mem = (navigator as any).deviceMemory as number | undefined
-    return mem && mem <= 4 ? 'low' : 'high'
+    const coarse = window.matchMedia('(pointer: coarse)').matches
+    return coarse || (mem && mem <= 4) ? 'low' : 'high'
   })
   const canvasHolderRef = useRef<HTMLDivElement | null>(null)
   const inView = useInView(canvasHolderRef, { margin: '200px 0px 200px 0px', amount: 0.2 })
   useEffect(() => {
-    const small = window.matchMedia('(max-width: 768px)')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setEnable3D(!small.matches && !reduced.matches)
-    const onResize = () => setEnable3D(!small.matches && !reduced.matches)
+    const webgl = (() => {
+      try {
+        const c = document.createElement('canvas')
+        return !!(c.getContext('webgl') || c.getContext('experimental-webgl'))
+      } catch {
+        return false
+      }
+    })()
+    setEnable3D(webgl && !reduced.matches)
+    const onResize = () => {
+      const mem = (navigator as any).deviceMemory as number | undefined
+      const coarse = window.matchMedia('(pointer: coarse)').matches
+      setQuality(coarse || (mem && mem <= 4) ? 'low' : 'high')
+      setEnable3D(webgl && !reduced.matches)
+    }
     window.addEventListener('resize', onResize)
     window.addEventListener('orientationchange', onResize)
     return () => {
@@ -31,18 +43,18 @@ export default function Hero() {
   }, [])
 
   return (
-    <section id="hero" className="relative min-h-[88vh] overflow-hidden">
+    <section id="hero" className="relative min-h-[80vh] md:min-h-[88vh] overflow-hidden">
       <div className="absolute inset-0 bg-pink-fog" />
-      <div className="container relative z-10 pt-24">
+      <div className="container relative z-10 pt-20 md:pt-24">
         <ParallaxLayer strength={8}>
-          <GlitchTitle text="ULTRA PINK VISUAL" className="text-5xl md:text-7xl font-black tracking-tight" />
+          <GlitchTitle text="ULTRA PINK VISUAL" className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tight" />
         </ParallaxLayer>
-        <p className="mt-6 max-w-2xl text-gray-300">
+        <p className="mt-4 md:mt-6 max-w-2xl text-gray-300">
           Современная эстетика, глянец и плавные анимации. 3D‑сцена, параллакс, микровзаимодействия, hover‑tilt и сияющие интерфейсы.
         </p>
-        <div className="mt-8 flex items-center gap-4">
-          <GradientButton label="Get Started" aria-label="Get started" />
-          <GradientButton label="Live Demo" aria-label="Live demo" />
+        <div className="mt-6 md:mt-8 flex items-center gap-3 md:gap-4">
+          <GradientButton className="h-10 px-4 text-sm sm:h-11 sm:px-5 sm:text-base" label="Get Started" aria-label="Get started" />
+          <GradientButton className="h-10 px-4 text-sm sm:h-11 sm:px-5 sm:text-base" label="Live Demo" aria-label="Live demo" />
         </div>
       </div>
 

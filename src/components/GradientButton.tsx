@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import { motion, type HTMLMotionProps } from 'framer-motion'
 import { Button } from './ui/button'
 
-type Props = HTMLMotionProps<'button'> & { label: string }
+type Props = HTMLMotionProps<'button'> & { label: string; size?: 'sm' | 'md' | 'lg'; variant?: 'default' | 'ghost' | 'outline' }
 
-export default function GradientButton({ label, onClick, ...rest }: Props) {
+export default function GradientButton({ label, onClick, size = 'md', variant = 'default', ...rest }: Props) {
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const sparkRef = useRef<HTMLDivElement | null>(null)
 
@@ -48,6 +48,8 @@ export default function GradientButton({ label, onClick, ...rest }: Props) {
         ref={btnRef}
         onClick={handleClick}
         className="relative overflow-hidden gradient-border bg-gradient-to-tr from-pink-600 via-pink-500 to-fuchsia-500 text-white"
+        size={size}
+        variant={variant}
         {...rest}
       >
         <span className="relative z-10">{label}</span>
